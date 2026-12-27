@@ -56,15 +56,13 @@ fn described_as(column: &PgColumnDescriptor) -> String {
 async fn differences(pool: &PgPool) -> Result<Vec<String>, sqlx::Error> {
     let tables: Vec<&str> = pg_tables().iter().map(|table| table.table_name).collect();
     let stored: Vec<(String, String)> = sqlx::query_as(STORED).bind(tables).fetch_all(pool).await?;
-    let stored: BTreeMap<String, String> = stored.into_iter().collect();
+    let mut stored: BTreeMap<String, String> = stored.into_iter().collect();
+    // One that the server uses and the database lacks is found by `statements.rs`.
+    for name in ONLY_IN_THE_DATABASE {
+        stored.remove(name);
+    }
 
     let mut described = BTreeMap::new();
-    for name in ONLY_IN_THE_DATABASE {
-        described.insert(
-            name.to_string(),
-            stored.get(name).cloned().unwrap_or_default(),
-        );
-    }
     for table in pg_tables() {
         for column in table.columns() {
             // A virtual column is worked out as it is read.
@@ -92,8 +90,7 @@ async fn the_database_has_the_columns_that_the_schema_describes() -> TestResult 
     // Each kind of difference is named.
     sqlx::raw_sql(
         r#"ALTER TABLE "Label" DROP COLUMN "color", ADD "shade" text,
-               ALTER COLUMN "description" TYPE text, ALTER COLUMN "isArchived" DROP NOT NULL;
-           ALTER TABLE "Probe" DROP COLUMN "setByItsEnvironment";"#,
+               ALTER COLUMN "description" TYPE text, ALTER COLUMN "isArchived" DROP NOT NULL"#,
     )
     .execute(&pool)
     .await?;
@@ -104,7 +101,6 @@ async fn the_database_has_the_columns_that_the_schema_describes() -> TestResult 
             "Label.description is character varying(500) in the schema and text in the database",
             "Label.isArchived is boolean NOT NULL in the schema and boolean in the database",
             "the schema has no Label.shade",
-            "the database has no Probe.setByItsEnvironment",
         ]
     );
     Ok(())
