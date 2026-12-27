@@ -1,18 +1,18 @@
 import { describe, expect, test } from "@jest/globals";
 import path from "path";
-import { readRustModuleSource } from "../../../Helpers/RustSource";
-import { CloudProvider } from "../../../../Types/Cloud/CloudPlatform";
+import { readRustModuleSource } from "../../Helpers/RustSource";
+import { CloudProvider } from "../../../Types/Cloud/CloudPlatform";
 import {
   CloudSavingsActionsAccess,
   getCloudSavingsActionsAccess,
-} from "../../../../Types/Cloud/CloudSavingsAction";
+} from "../../../Types/Cloud/CloudSavingsAction";
 import {
   CloudConnectionAuthMethod,
   CloudConnectionField,
   SAVINGS_ACTIONS_FIELD_KEY,
   getCloudConnectionDefinition,
   isCloudConnectionSavingsActionsOn,
-} from "../../../../Types/CloudConnection/CloudConnectionCatalog";
+} from "../../../Types/CloudConnection/CloudConnectionCatalog";
 import {
   CloudConnectionAccessExtra,
   CloudConnectionSetupScope,
@@ -24,7 +24,7 @@ import {
   getCloudConnectionCommandSettings,
   getCloudConnectionSetupCommand,
   getGcpSetupCommand,
-} from "../../../../Types/CloudConnection/CloudConnectionSetupCommands";
+} from "../../../Types/CloudConnection/CloudConnectionSetupCommands";
 import {
   AWS_SAVINGS_ACTIONS_CLEAN_UP_ACTIONS,
   AWS_SAVINGS_ACTIONS_POLICY_NAME,
@@ -37,8 +37,8 @@ import {
   GCP_SAVINGS_ACTIONS_RESIZE_PERMISSIONS,
   GCP_SAVINGS_ACTIONS_ROLE_ID,
   getAwsSavingsActionsPolicy,
-} from "../../../../Types/CloudConnection/CloudSavingsActionsAccess";
-import { JSONObject } from "../../../../Types/JSON";
+} from "../../../Types/CloudConnection/CloudSavingsActionsAccess";
+import { JSONObject } from "../../../Types/JSON";
 
 /*
  * WHAT ONEUPTIME DOES TO A CLOUD FOR A SAVING IS WHAT THE COMMAND GRANTS
@@ -57,7 +57,7 @@ import { JSONObject } from "../../../../Types/JSON";
 
 const SAVINGS: string = path.resolve(
   __dirname,
-  "../../../../../../rust/crates/ou-domain-core/src/cloud_savings",
+  "../../../../../rust/crates/ou-domain-core/src/cloud_savings",
 );
 
 /** What the server does to one cloud, without its tests. */
