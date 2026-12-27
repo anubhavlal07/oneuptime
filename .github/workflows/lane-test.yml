@@ -1,0 +1,30 @@
+name: Lane test
+on:
+  push:
+    branches: ["lane-test/w2-windows-ad"]
+permissions:
+  contents: read
+concurrency:
+  group: lane-test-w2-windows-ad
+  cancel-in-progress: true
+jobs:
+  guide:
+    name: guide ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: lane
+      - name: What the guide says of Windows
+        shell: powershell
+        run: .\lane\guide.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guide-${{ matrix.os }}
+          path: C:\evidence
