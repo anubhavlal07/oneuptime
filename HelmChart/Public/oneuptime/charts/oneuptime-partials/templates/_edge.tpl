@@ -378,7 +378,7 @@ its class needs to serve OneUptime (what you set wins):
 {{- $backend := include "oneuptime.ingress.backend" . | fromYaml -}}
 {{- $preset := dict -}}
 {{- if eq $class "nginx" -}}
-{{- $_ := set $preset "nginx.ingress.kubernetes.io/proxy-body-size" "50m" -}}
+{{- $_ := "" -}}
 {{- $_ = set $preset "nginx.ingress.kubernetes.io/proxy-read-timeout" "300" -}}
 {{- $_ = set $preset "nginx.ingress.kubernetes.io/proxy-send-timeout" "300" -}}
 {{- $_ = set $preset "nginx.org/client-max-body-size" "50m" -}}
