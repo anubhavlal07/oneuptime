@@ -1,0 +1,26 @@
+name: Lane test
+on:
+  push:
+    branches: ["lane-test/w2-proxies"]
+concurrency:
+  group: lane-test-w2-proxies
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+jobs:
+  chart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CI_PIPELINE_ID: ${{github.run_number}}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space if the runner is short of it
+        uses: ./.github/actions/free-disk-space
+      - uses: ./.github/actions/docker-hub-mirror
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: kind version; kubectl version --client; helm version; curl --version | head -1; jq --version; nproc; free -g | head -2
+      - run: cd HelmChart && cd Tests && bash index.sh
